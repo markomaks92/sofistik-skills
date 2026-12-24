@@ -12,8 +12,11 @@ When loaded as a skill, Claude reads the reference files in this folder before w
 |--------|------|-------------|
 | AQUA | `modules/AQUA.md` | Materials and cross-sections |
 | SOFIMSHC | `modules/SOFIMSHC.md` | Structural model geometry and meshing |
+| SOFIMSHA | `modules/SOFIMSHA.md` | Element-based modelling, springs and supports, copying, extrusion, import and export |
 | SOFILOAD | `modules/SOFILOAD.md` | Actions, load cases, and load application |
 | ASE | `modules/ASE.md` | Linear, nonlinear, eigenvalue, and dynamic analysis |
+| TENDON | `modules/TENDON.md` | Geometry and forces of prestressing tendons |
+| CSM | `modules/CSM.md` | Construction stages, creep and shrinkage, precamber, launching, design of staged structures |
 | MAXIMA | `modules/MAXIMA.md` | Superposition and envelopes of linear load cases per design code |
 | DECREATOR | `modules/DECREATOR.md` | Design element creation for beam/column members |
 | AQB | `modules/AQB.md` | Cross-section design: RC reinforcement, crack width, stresses, steel/timber checks |
@@ -35,8 +38,11 @@ sofistik-cadinp/
 └── modules/
     ├── AQUA.md                 ← materials & sections (814 lines)
     ├── SOFIMSHC.md             ← structural model & meshing (1323 lines)
+    ├── SOFIMSHA.md             ← element-based modelling (1939 lines)
     ├── SOFILOAD.md             ← actions & loads (1312 lines)
     ├── ASE.md                  ← analysis engine (910 lines)
+    ├── TENDON.md               ← prestressing tendons (1244 lines)
+    ├── CSM.md                  ← construction stages (1524 lines)
     ├── MAXIMA.md               ← superposition & envelopes (799 lines)
     ├── DECREATOR.md            ← design element creation (725 lines)
     ├── AQB.md                  ← cross-section design (1189 lines)

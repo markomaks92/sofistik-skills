@@ -3,14 +3,15 @@ name: sofistik-cadinp
 description: >
   Generate syntactically correct SOFiSTiK structural analysis input files in the
   CADINP language (.dat files). Covers materials and sections (AQUA), structural
-  modelling and meshing (SOFIMSHC), load definition (SOFILOAD), linear,
-  nonlinear, eigenvalue and dynamic analysis (ASE), superposition and envelopes
-  of load cases (MAXIMA), RC/steel/timber cross-section design (AQB), member
-  and slab design (DECREATOR, BEAM, COLUMN, BEMESS), buckling and lateral
-  torsional buckling checks of steel members (BDK), and parametric input with
-  LET#/STO# variables, loops and conditions. Use this skill whenever the
-  user asks to create, edit, or review SOFiSTiK input, or mentions .dat files,
-  CADINP, or SOFiSTiK FEA.
+  modelling and meshing (SOFIMSHC, SOFIMSHA), load definition (SOFILOAD),
+  prestressing tendons (TENDON), linear, nonlinear, eigenvalue and dynamic
+  analysis (ASE), construction stages with creep, shrinkage, precamber and
+  launching (CSM), superposition and envelopes of load cases (MAXIMA),
+  RC/steel/timber cross-section design (AQB), member and slab design (DECREATOR,
+  BEAM, COLUMN, BEMESS), buckling and lateral torsional buckling checks of steel
+  members (BDK), and parametric input with LET#/STO# variables, loops and
+  conditions. Use this skill whenever the user asks to create, edit, or review
+  SOFiSTiK input, or mentions .dat files, CADINP, or SOFiSTiK FEA.
 ---
 
 # SOFiSTiK CADINP Input File Generation Skill
@@ -39,6 +40,10 @@ Skipping or partially reading any step is not permitted.
    - If the task is a section design (AQB), ask whether it is a **stand-alone section design**
      with given internal forces (AQUA + AQB) or a **section design on a full system**
      (AQUA + SOFIMSHC + SOFILOAD + ASE + combinations + AQB), unless the request makes this obvious.
+   - If the task contains **prestress** or **construction stages**, ask for the data that must not be
+     assumed: prestressing system (strand area, friction, wobble, slip, stressing end), tendon heights,
+     sequence of the stages, durations and humidity for creep. If the user does not know them, use typical
+     values and mark every one of them as an assumption in the file.
    - Skip a question only if the user has already answered it explicitly in the request.
 
 1. **Read `CADINP_LANGUAGE_RULES.md` in full.**
@@ -81,8 +86,11 @@ Each module is a `+PROG` block in the generated file. Load only the sub-files ne
 | TEMPLATE      | `CADINP_VARIABLES_AND_CONTROL.md` §3 | Placeholder module (no analysis): project parameters as `STO#` variables, printed in the report | Parametric input files                            |
 | AQUA          | `modules/AQUA.md`               | Materials, cross-sections, section properties       | Any structural analysis                           |
 | SOFIMSHC      | `modules/SOFIMSHC.md`           | Structural model geometry, meshing                  | Any structural analysis                           |
+| SOFIMSHA      | `modules/SOFIMSHA.md`           | Element-based modelling: nodes, beams, shells, solids, springs; restart, copy, extrusion, import | Element-based input, bearings and piers added to a system, construction stage models |
 | SOFILOAD      | `modules/SOFILOAD.md`           | Actions, load cases, load application               | Any analysis with external loads                  |
 | ASE           | `modules/ASE.md`                | Linear/non-linear FEM analysis of load cases        | All load case analysis                            |
+| TENDON        | `modules/TENDON.md`             | Tendon geometry, friction and slip losses, prestress loads | Prestressed beams, bridges, slabs and shells      |
+| CSM           | `modules/CSM.md`                | Construction stages, creep and shrinkage, precamber, launching, cable optimisation, bridge design | Staged construction, prestressed bridges, time-dependent behaviour |
 | MAXIMA        | `modules/MAXIMA.md`             | Automatic superposition / envelopes of linear load cases per design code | Linear workflows with code combinations (user choice, see Superposition Strategy) |
 | DECREATOR     | `modules/DECREATOR.md`          | Design element creation for beam/column members     | RC beam/column design checks                      |
 | AQB           | `modules/AQB.md`                | Cross-section design: RC reinforcement (bending, axial force, shear), crack width, stresses, steel/timber section checks | RC/steel/timber section design — stand-alone or on beam members of a full system |
@@ -101,9 +109,12 @@ Use the following decision logic to select the required modules:
 
 ```
 Parametric input   → + TEMPLATE as first block (all parameters as STO#)
-Any model          → AQUA + SOFIMSHC
+Any model          → AQUA + SOFIMSHC (default) or SOFIMSHA (element-based input)
+Springs, bearings, piers added to a mesh → + SOFIMSHA (SYST REST) after SOFIMSHC
 Has external loads → + SOFILOAD
+Prestress          → + TENDON (after the system, before ASE or CSM)
 Static analysis    → + ASE
+Construction stages, creep over time, launching, precamber → + CSM, followed by +apply "$(NAME)_csm.dat"
 Load combinations  → ask the user (see Superposition Strategy):
                        automatic envelopes (linear)      → + MAXIMA (after ASE)
                        explicit combination load cases   → SOFILOAD LC ... TYPE (D) + COPY, analysed in ASE
@@ -126,6 +137,8 @@ Note: DECREATOR is required before BEAM or COLUMN, as it creates the design elem
 > *"How should the load case combinations be built? (A) Automatic superposition of linear results with MAXIMA according to the design code — recommended for linear analysis; or (B) explicit combination load cases defined in SOFILOAD and analysed in ASE — required for non-linear analysis."*
 
 > **Exception BDK:** buckling checks with BDK always need option B, because MAXIMA results are not suitable. Do not offer option A for the BDK check; tell the user that explicit combination load cases will be used.
+
+> **Exception CSM:** the design of a staged structure with CSM (`ACT` + `DESI MAX`, then the checks) builds its own combinations according to the design code. Do not ask the question for this design; explain how CSM superposes.
 
 Once the user has chosen, read **`SUPERPOSITION_STRATEGY.md`** in full (option details, combination types for the design modules, load case numbering, code fragments).
 
@@ -150,13 +163,26 @@ END
 ...
 END
 
++PROG SOFIMSHA     ← element-based system, or additions with SYST REST (if applicable)
+...
+END
+
 +PROG SOFILOAD     ← loads (if applicable); explicit combination LCs for option B
+...
+END
+
++PROG TENDON       ← prestressing tendons (if applicable)
 ...
 END
 
 +PROG ASE          ← FEM analysis (if applicable)
 ...
 END
+
++PROG CSM          ← construction stages (if applicable)
+...
+END
++apply "$(NAME)_csm.dat"   ← mandatory after every CSM block that writes an input file
 
 +PROG DECREATOR    ← design elements for beams/columns (if applicable)
 ...

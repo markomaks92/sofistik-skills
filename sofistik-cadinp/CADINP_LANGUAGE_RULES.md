@@ -41,10 +41,12 @@ END
 Modules must be ordered so that outputs of earlier modules are available as inputs to later ones. The canonical order is:
 
 ```
-(TEMPLATE) → AQUA → SOFIMSHC → SOFILOAD → ASE → DECREATOR → MAXIMA → AQB → BEAM → COLUMN → BEMESS → BDK
+(TEMPLATE) → AQUA → SOFIMSHC → SOFIMSHA → SOFILOAD → TENDON → ASE → CSM → DECREATOR → MAXIMA → AQB → BEAM → COLUMN → BEMESS → BDK
 ```
 
 The order is defined by the position of the blocks in the file, not by their `urs` numbers.
+
+CSM blocks write a separate input file. The line `+apply "$(NAME)_csm.dat"` directly after the block (outside of `+PROG … END`, at the start of the line) executes it; `$(NAME)` is the name of the current input file. See `modules/CSM.md`.
 
 `+PROG TEMPLATE` is a placeholder module without analysis. In parametric input files it comes first and defines all project parameters with `STO#` (see §9 and `CADINP_VARIABLES_AND_CONTROL.md` §3).
 
