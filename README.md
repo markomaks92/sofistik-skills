@@ -1,66 +1,61 @@
-# sofistik-cadinp
+# SOFiSTiK Skills for Claude
 
-A Claude skill for generating syntactically correct SOFiSTiK structural analysis input files in the CADINP language (`.dat` files).
+A collection of Claude skills for working with [SOFiSTiK](https://www.sofistik.com/) structural engineering software. Each skill is a self-contained folder of Markdown reference files — plus, where useful, helper scripts and starter templates — that Claude reads before performing a task, ensuring correct syntax, valid parameters, and professional-quality output.
 
-## What it does
+## Skills
 
-When loaded as a skill, Claude reads the reference files in this folder before writing any SOFiSTiK input — ensuring the generated `.dat` files are syntactically correct and immediately executable in SOFiSTiK FEA.
+| Skill | Folder | Description |
+|-------|--------|-------------|
+| **CADINP File Generation** | [`sofistik-cadinp/`](sofistik-cadinp/) | Generate syntactically correct SOFiSTiK analysis input files in the CADINP language (`.dat` files). Covers materials & sections (AQUA), structural modelling & meshing (SOFIMSHC), load definition (SOFILOAD), linear/nonlinear/eigenvalue/dynamic analysis (ASE), superposition and envelopes of load cases (MAXIMA), RC/steel/timber cross-section design (AQB), design element creation (DECREATOR), RC design checks for beams (BEAM), columns (COLUMN), and slabs (BEMESS), and buckling checks of steel members (BDK). Supports parametric input with `#STO` variables, loops and conditions. |
+| **Revit Dynamo Script Generation** | [`sofistik-dynamo/`](sofistik-dynamo/) | Build Revit Dynamo scripts (`.dyn`) for Revit 2026 / Dynamo 3.6 that evaluate or modify Revit models and read SOFiSTiK FEA results via the SOFiSTiK Analysis + Design Dynamo package. Includes a Python builder library, a quick-reference for the SOFiSTiK Zero-Touch nodes, runnable starter templates, and built-in lints for the Revit 2024+ `ElementId.Value` / `UnitTypeId` API and SOFiSTiK ↔ Revit unit conversions. |
+| **Rhino / Grasshopper CDB Access** | [`sofistik-rhino-cdb/`](sofistik-rhino-cdb/) | Write C# scripts for the Grasshopper C# Script component and the Rhino script editor that read a SOFiSTiK CDB (`.cdb`) through the `SOFiSTiK.Analysis.Database` assembly shipped with the SOFiSTiK Rhino Interface (2026 and newer). Covers mesh and beam geometry, nodal displacements and support reactions, beam and quad forces and stresses, cross-section polygons, tendons and axes. Includes a generated KWH/KWL → type index for the whole database, a units reference covering the CDB ↔ Rhino document-unit boundary, and starter templates for both scripting hosts. Plans each script for approval before writing any C#. |
 
-## Supported modules
+## How to add a skill to Claude
 
-| Module | File | Description |
-|--------|------|-------------|
-| AQUA | `modules/AQUA.md` | Materials and cross-sections |
-| SOFIMSHC | `modules/SOFIMSHC.md` | Structural model geometry and meshing |
-| SOFILOAD | `modules/SOFILOAD.md` | Actions, load cases, and load application |
-| ASE | `modules/ASE.md` | Linear, nonlinear, eigenvalue, and dynamic analysis |
-| MAXIMA | `modules/MAXIMA.md` | Superposition and envelopes of linear load cases per design code |
-| DECREATOR | `modules/DECREATOR.md` | Design element creation for beam/column members |
-| AQB | `modules/AQB.md` | Cross-section design: RC reinforcement, crack width, stresses, steel/timber checks |
-| BEAM | `modules/BEAM.md` | RC beam design checks (bending, shear, reinforcement) |
-| COLUMN | `modules/COLUMN.md` | RC column design checks (axial + biaxial bending) |
-| BEMESS | `modules/BEMESS.md` | RC slab design checks (area reinforcement) |
-| BDK | `modules/BDK.md` | Buckling and lateral torsional buckling checks of steel members |
+### Claude Desktop or claude.ai — Customize menu (recommended)
 
-## Repository structure
+The simplest way to use a skill. Works identically on Claude Desktop and claude.ai, on all plans (Free, Pro, Max, Team, Enterprise). Skills require **code execution** to be enabled in your settings.
 
-```
-sofistik-cadinp/
-├── README.md                   ← this file
-├── SKILL.md                    ← entry point — module registry and output rules
-├── CADINP_LANGUAGE_RULES.md    ← CADINP syntax rules (global)
-├── CADINP_VARIABLES_AND_CONTROL.md ← LET#/STO# variables, expressions, LOOP/IF, TEMPLATE parameters
-├── SUPERPOSITION_STRATEGY.md   ← MAXIMA vs. SOFILOAD combinations, LC numbering, fragments
-├── ERR_FILE_FORMAT.md          ← .err source file format reference
-└── modules/
-    ├── AQUA.md                 ← materials & sections (814 lines)
-    ├── SOFIMSHC.md             ← structural model & meshing (1323 lines)
-    ├── SOFILOAD.md             ← actions & loads (1312 lines)
-    ├── ASE.md                  ← analysis engine (910 lines)
-    ├── MAXIMA.md               ← superposition & envelopes (799 lines)
-    ├── DECREATOR.md            ← design element creation (725 lines)
-    ├── AQB.md                  ← cross-section design (1189 lines)
-    ├── BEAM.md                 ← RC beam design (785 lines)
-    ├── COLUMN.md               ← RC column design, NCM (645 lines)
-    ├── BEMESS.md               ← RC slab/shell design (784 lines)
-    └── BDK.md                  ← steel member buckling (684 lines)
-```
+1. Download the skill folder (e.g. `sofistik-cadinp/`, `sofistik-dynamo/`, or `sofistik-rhino-cdb/`) and package it as a **ZIP file**. The skill folder must be the root of the archive — i.e. the ZIP contains `sofistik-cadinp/SKILL.md`, not `some-wrapper/sofistik-cadinp/SKILL.md`.
+2. In Claude, open **Customize → Skills**.
+3. Click the **+** button, choose **Create skill**, then **Upload a skill**, and select the ZIP file.
+4. The skill appears in your skills list — toggle it on or off as needed.
 
-## How to use
+That's it. Claude automatically detects when the skill is relevant based on the `description` in the YAML frontmatter of `SKILL.md` and loads the appropriate module files.
 
-1. In Claude, open the **Customize** menu (click the sliders icon in the bottom-left of the chat window).
-2. Under **Skills**, click **Add skill** and select this folder (`sofistik-cadinp/`). Claude will detect the `SKILL.md` entry point automatically.
-3. Ask Claude to generate a SOFiSTiK input file for your structure.
-4. Claude will read `SKILL.md`, identify the required modules, load the relevant `.md` files, and produce a `.dat` file.
+> **Updating:** To update a skill, remove the old one and upload the updated ZIP again.
 
-## How to extend
+> **Team / Enterprise:** Organization Owners can provision skills for all users so that individual team members don't need to add skills themselves.
 
-See [`EXTENSION_GUIDE.md`](../EXTENSION_GUIDE.md) in the repository root for a step-by-step guide to extending the skill in your own fork: adding new modules from the SOFiSTiK `.err` file and the official PDF manual, the module file structure standard, quality rules and a final checklist.
+### Claude Code
 
-## Design code support
+Place the skill folder — keeping its own name, with `SKILL.md` directly inside it — in one of these locations:
 
-The skill supports all design codes available in SOFiSTiK, including Eurocodes with national annexes (DIN, BS, OEN, SIA, etc.), US codes (ACI, AISC), and others. The `NORM` command in `AQUA.md` documents all DC/NDC combinations.
+| Scope | Path | Available in |
+|-------|------|--------------|
+| Personal | `~/.claude/skills/sofistik-cadinp/SKILL.md` | all your projects |
+| Project | `.claude/skills/sofistik-cadinp/SKILL.md` | that project only (commit it to share with the team) |
+
+Claude Code discovers skills from these locations automatically — no install command. It also watches them, so adding or editing a skill takes effect in the running session; only creating a top-level `skills/` directory that didn't exist at startup requires a restart.
+
+Claude loads a skill on its own when the task matches its `description`, or you can invoke it explicitly by name, e.g. `/sofistik-cadinp`.
+
+### General tips
+
+- Each skill folder is self-contained — you only need the files inside it.
+- `SKILL.md` is always the entry point. Claude reads it first, then loads the specific module files needed for the task.
+- Skills can be combined. `sofistik-cadinp` generates the analysis input; `sofistik-rhino-cdb` and `sofistik-dynamo` read the results back out into Rhino/Grasshopper and Revit respectively. Any combination can be active in the same conversation when a workflow spans several of these stages.
+- Skills that ship helper scripts (`sofistik-dynamo`, `sofistik-rhino-cdb`) need Python available in the environment running Claude. The generated scripts themselves have no Python dependency.
+
+## Notes on `sofistik-rhino-cdb`
+
+- **Requires the SOFiSTiK Rhino Interface at runtime.** `SOFiSTiK.Analysis.Database.DataAccess` is provided by that plug-in and is not available from a plain Rhino or SSD installation.
+- **Regenerating the type index.** After a SOFiSTiK version upgrade, run `python scripts/build_type_index.py <path-to>/SOFiSTiK.Analysis.Database.xml` to rebuild `references/cdb_type_index.md` from the new assembly documentation.
+
+## Extending the skills
+
+This repository does not accept external contributions, but you are free to fork it and extend your own copy. Want to add a SOFiSTiK module to `sofistik-cadinp` in your fork? See [EXTENSION_GUIDE.md](EXTENSION_GUIDE.md) — it explains how to set up the fork, which sources to use (the module's `.err` file and the official PDF manual from your SOFiSTiK installation), the module file structure, the quality rules and a final checklist.
 
 ## License
 
-This skill is provided as-is for use with Anthropic's Claude. SOFiSTiK is a registered trademark of SOFiSTiK AG.
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
