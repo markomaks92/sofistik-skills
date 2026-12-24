@@ -5,8 +5,9 @@ description: >
   CADINP language (.dat files). Covers materials and sections (AQUA), structural
   modelling and meshing (SOFIMSHC), load definition (SOFILOAD), linear,
   nonlinear, eigenvalue and dynamic analysis (ASE), superposition and envelopes
-  of load cases (MAXIMA), RC/steel/timber cross-section design (AQB), and member
-  and slab design (DECREATOR, BEAM, COLUMN, BEMESS), and parametric input with
+  of load cases (MAXIMA), RC/steel/timber cross-section design (AQB), member
+  and slab design (DECREATOR, BEAM, COLUMN, BEMESS), buckling and lateral
+  torsional buckling checks of steel members (BDK), and parametric input with
   LET#/STO# variables, loops and conditions. Use this skill whenever the
   user asks to create, edit, or review SOFiSTiK input, or mentions .dat files,
   CADINP, or SOFiSTiK FEA.
@@ -88,6 +89,7 @@ Each module is a `+PROG` block in the generated file. Load only the sub-files ne
 | BEAM          | `modules/BEAM.md`               | RC beam design checks (bending, shear, reinforcement) | RC beam design                                 |
 | COLUMN        | `modules/COLUMN.md`             | RC column design checks (axial + biaxial bending)   | RC column design                                  |
 | BEMESS        | `modules/BEMESS.md`             | RC slab design checks (area reinforcement)          | RC slab design                                    |
+| BDK           | `modules/BDK.md`                | Buckling resistance of steel members (flexural and lateral torsional buckling) | Stability checks of steel beams, columns and truss members |
 
 > Additional modules will be added in subsequent steps (e.g., DYNA for dynamics).
 
@@ -110,9 +112,10 @@ RC/steel section design on a full system  → AQUA + SOFIMSHC + SOFILOAD + ASE +
 RC beam design     → + DECREATOR + BEAM
 RC column design   → + DECREATOR + COLUMN
 RC slab design     → + BEMESS
+Steel member buckling / LTB → + BDK (explicit combination load cases, option B)
 ```
 
-Note: DECREATOR is required before BEAM or COLUMN, as it creates the design elements those modules operate on. BEMESS works directly on mesh elements from SOFIMSHC and does not require DECREATOR. AQB designs beam elements directly (or DECREATOR design elements with `BEAM TYPE DSLN`); it does not design QUAD elements — use BEMESS for slabs and walls.
+Note: DECREATOR is required before BEAM or COLUMN, as it creates the design elements those modules operate on. BEMESS works directly on mesh elements from SOFIMSHC and does not require DECREATOR. AQB designs beam elements directly (or DECREATOR design elements with `BEAM TYPE DSLN`); it does not design QUAD elements — use BEMESS for slabs and walls. BDK checks the stability of steel members on structural lines, beam or truss elements directly; DECREATOR is only needed when existing design elements are checked. AQB checks steel **cross-sections**, BDK steel **members** — a complete steel design usually needs both.
 
 ---
 
@@ -121,6 +124,8 @@ Note: DECREATOR is required before BEAM or COLUMN, as it creates the design elem
 **Before generating any file that needs load case combinations, ask the user which method to use** and state the recommendation:
 
 > *"How should the load case combinations be built? (A) Automatic superposition of linear results with MAXIMA according to the design code — recommended for linear analysis; or (B) explicit combination load cases defined in SOFILOAD and analysed in ASE — required for non-linear analysis."*
+
+> **Exception BDK:** buckling checks with BDK always need option B, because MAXIMA results are not suitable. Do not offer option A for the BDK check; tell the user that explicit combination load cases will be used.
 
 Once the user has chosen, read **`SUPERPOSITION_STRATEGY.md`** in full (option details, combination types for the design modules, load case numbering, code fragments).
 
@@ -174,6 +179,10 @@ END
 END
 
 +PROG BEMESS       ← RC slab design checks (if applicable)
+...
+END
+
++PROG BDK          ← steel member buckling checks (if applicable; option B only)
 ...
 END
 ```

@@ -20,6 +20,7 @@ When loaded as a skill, Claude reads the reference files in this folder before w
 | BEAM | `modules/BEAM.md` | RC beam design checks (bending, shear, reinforcement) |
 | COLUMN | `modules/COLUMN.md` | RC column design checks (axial + biaxial bending) |
 | BEMESS | `modules/BEMESS.md` | RC slab design checks (area reinforcement) |
+| BDK | `modules/BDK.md` | Buckling and lateral torsional buckling checks of steel members |
 
 ## Repository structure
 
@@ -41,7 +42,8 @@ sofistik-cadinp/
     ├── AQB.md                  ← cross-section design (1189 lines)
     ├── BEAM.md                 ← RC beam design (785 lines)
     ├── COLUMN.md               ← RC column design, NCM (645 lines)
-    └── BEMESS.md               ← RC slab/shell design (784 lines)
+    ├── BEMESS.md               ← RC slab/shell design (784 lines)
+    └── BDK.md                  ← steel member buckling (684 lines)
 ```
 
 ## How to use

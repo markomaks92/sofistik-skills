@@ -41,7 +41,7 @@ END
 Modules must be ordered so that outputs of earlier modules are available as inputs to later ones. The canonical order is:
 
 ```
-(TEMPLATE) → AQUA → SOFIMSHC → SOFILOAD → ASE → DECREATOR → MAXIMA → AQB → BEAM → COLUMN → BEMESS
+(TEMPLATE) → AQUA → SOFIMSHC → SOFILOAD → ASE → DECREATOR → MAXIMA → AQB → BEAM → COLUMN → BEMESS → BDK
 ```
 
 The order is defined by the position of the blocks in the file, not by their `urs` numbers.
